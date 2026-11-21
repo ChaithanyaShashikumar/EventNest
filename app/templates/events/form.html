@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit event' if event else 'New event' }}{% endblock %}
+{% block content %}
+{% set v = form if form else {} %}
+<div class="auth-wrap wide reveal">
+  <div class="nest-card auth-card">
+    <h2 class="display-sm">{{ 'Edit your event' if event else 'Tell us about the event' }}</h2>
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="nest-label" for="title">Title</label>
+      <input class="nest-input" id="title" name="title" maxlength="120" required
+             value="{{ v.get('title', event.title if event else '') }}" placeholder="Meera & Karthik's wedding">
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="nest-label" for="event_type">Type</label>
+          {% set cur = v.get('event_type', event.event_type if event else '') %}
+          <select class="nest-input" id="event_type" name="event_type" required>
+            {% for t in EVENT_TYPES %}<option value="{{ t }}" {{ 'selected' if t == cur }}>{{ t }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="nest-label" for="date">Date</label>
+          <input class="nest-input" id="date" type="date" name="date" required
+                 value="{{ v.get('date', event.date.isoformat() if event else '') }}">
+        </div>
+      </div>
+
+      <label class="nest-label" for="location">Location</label>
+      <input class="nest-input" id="location" name="location" maxlength="160" required
+             value="{{ v.get('location', event.location if event else '') }}" placeholder="Tumakuru">
+
+      <label class="nest-label" for="description">A few words for your guests</label>
+      <textarea class="nest-input" id="description" name="description" rows="4">{{ v.get('description', event.description if event else '') }}</textarea>
+
+      <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-rose">{{ 'Save changes' if event else 'Create event' }}</button>
+        <a class="btn btn-ghost" href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.dashboard') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

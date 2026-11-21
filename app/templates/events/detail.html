@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+{% set s = event.stats %}
+<section class="event-head cover-{{ event.event_type|slug }} reveal">
+  <div>
+    <span class="chip chip-light">{{ event.event_type }}</span>
+    <h1 class="display-title sm">{{ event.title }}</h1>
+    <p class="meta">{{ event.date.strftime('%A, %d %B %Y') }} · {{ event.location }}
+      {% if event.days_left >= 0 %}· {{ event.days_left }} days to go{% endif %}</p>
+    {% if event.description %}<p class="desc">{{ event.description }}</p>{% endif %}
+    <p class="small">Hosted by {{ event.owner.name }}</p>
+  </div>
+  {% if is_owner %}
+  <div class="head-actions">
+    <a class="btn btn-light btn-sm" href="{{ url_for('gifts.add', event_id=event.id) }}">+ Add gift</a>
+    <a class="btn btn-light btn-sm" href="{{ url_for('events.edit', event_id=event.id) }}">Edit event</a>
+    <form method="post" action="{{ url_for('events.delete', event_id=event.id) }}" data-confirm="Delete this event and all its gifts?" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-light btn-sm text-danger">Delete</button>
+    </form>
+  </div>
+  {% endif %}
+</section>
+
+<section class="stat-strip reveal">
+  <div><strong>{{ s.total }}</strong><span>Total gifts</span></div>
+  <div><strong>{{ s.reserved }}</strong><span>Reserved</span></div>
+  <div><strong>{{ s.pending }}</strong><span>Pending</span></div>
+  <div><strong>{{ s.raised|rupees }}</strong><span>Contributed</span></div>
+  <div><strong>{{ s.total_value|rupees }}</strong><span>Wishlist value</span></div>
+</section>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h2 class="section-title m-0">The wishlist</h2>
+  <div class="filters" data-filters>
+    <button class="active" data-filter="all">All</button>
+    <button data-filter="pending">Still needed</button>
+    <button data-filter="taken">Taken</button>
+  </div>
+</div>
+
+{% if event.gifts %}
+  <div class="masonry gifts-grid">
+    {% for g in event.sorted_gifts %}{% include "partials/_gift_card.html" %}{% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p>No gifts listed yet.</p>
+    {% if is_owner %}<a class="btn btn-rose" href="{{ url_for('gifts.add', event_id=event.id) }}">Add the first gift</a>{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

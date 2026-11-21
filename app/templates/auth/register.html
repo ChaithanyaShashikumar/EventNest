@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-wrap reveal">
+  <div class="nest-card auth-card">
+    <h2 class="display-sm">Create your account</h2>
+    <p class="muted">One account works for organising events and for being a guest.</p>
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="nest-label" for="name">Full name</label>
+      <input class="nest-input" id="name" name="name" value="{{ name or '' }}" required autofocus>
+      <label class="nest-label" for="email">Email</label>
+      <input class="nest-input" id="email" type="email" name="email" value="{{ email or '' }}" required>
+      <label class="nest-label" for="password">Password</label>
+      <input class="nest-input" id="password" type="password" name="password" minlength="6" required>
+      <button class="btn btn-rose w-100 mt-3">Sign up</button>
+    </form>
+    <p class="small muted mt-3 mb-0">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

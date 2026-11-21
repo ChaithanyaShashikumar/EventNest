@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Explore events{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <h1 class="display-sm">Explore events</h1>
+  <form class="search" method="get">
+    <input class="nest-input" name="q" value="{{ q }}" placeholder="Search by title or city">
+  </form>
+</div>
+{% if events %}
+  <div class="masonry">
+    {% for ev in events %}{% set idx = loop.index0 %}{% include "partials/_event_card.html" %}{% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state"><p>No events found{% if q %} for “{{ q }}”{% endif %}.</p></div>
+{% endif %}
+{% endblock %}

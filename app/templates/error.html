@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <h1 class="display-title">{{ code }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn btn-rose" href="{{ url_for('events.index') }}">Back home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit gift' if gift else 'Add gift' }}{% endblock %}
+{% block content %}
+{% set v = form if form else {} %}
+<div class="auth-wrap reveal">
+  <div class="nest-card auth-card">
+    <p class="eyebrow">{{ event.title }}</p>
+    <h2 class="display-sm">{{ 'Edit gift' if gift else 'Add something you need' }}</h2>
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="nest-label" for="gift_name">Gift name</label>
+      <input class="nest-input" id="gift_name" name="gift_name" maxlength="120" required autofocus
+             value="{{ v.get('gift_name', gift.gift_name if gift else '') }}" placeholder="Double-door refrigerator">
+
+      <label class="nest-label" for="estimated_price">Estimated price (₹)</label>
+      <input class="nest-input" id="estimated_price" type="number" min="1" step="1" name="estimated_price" required
+             value="{{ v.get('estimated_price', gift.estimated_price|int if gift else '') }}">
+
+      <label class="nest-label" for="priority">How much do you need it?</label>
+      {% set cur = v.get('priority', gift.priority if gift else 'Medium') %}
+      <select class="nest-input" id="priority" name="priority">
+        {% for p in PRIORITIES %}<option value="{{ p }}" {{ 'selected' if p == cur }}>{{ p }}</option>{% endfor %}
+      </select>
+
+      <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-rose">{{ 'Save' if gift else 'Add to wishlist' }}</button>
+        <a class="btn btn-ghost" href="{{ url_for('events.detail', event_id=event.id) }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

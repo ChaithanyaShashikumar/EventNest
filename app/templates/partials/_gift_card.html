@@ -1,0 +1,81 @@
+{# expects: g, is_owner #}
+<article class="nest-card gift reveal status-{{ g.status }}" id="gift-{{ g.id }}" data-status="{{ 'pending' if g.status == 'pending' else 'taken' }}">
+  <div class="d-flex justify-content-between align-items-start mb-2">
+    <span class="chip prio-{{ g.priority|lower }}">{{ g.priority }} priority</span>
+    {% if g.status == 'reserved' %}<span class="chip chip-dark">Reserved</span>
+    {% elif g.status == 'funded' %}<span class="chip chip-dark">Fully funded</span>{% endif %}
+  </div>
+
+  <h4 class="gift-name">{{ g.gift_name }}</h4>
+  <p class="gift-price">{{ g.estimated_price|rupees }}</p>
+
+  {% if g.status == 'reserved' %}
+    <p class="small muted">
+      {% if g.reserver %}Reserved by {{ g.reserver.name }}{% else %}Marked as reserved by the organiser{% endif %}
+    </p>
+  {% else %}
+    <div class="progress-soft"><span style="width: {{ g.percent }}%"></span></div>
+    <p class="small muted mt-2">{{ g.raised|rupees }} of {{ g.estimated_price|rupees }}
+      {% if g.status == 'pending' and g.contributions %}· {{ g.contributions|length }} contributor{{ 's' if g.contributions|length > 1 }}{% endif %}</p>
+  {% endif %}
+
+  {# ---- guest actions ---- #}
+  {% if not is_owner %}
+    {% if not current_user.is_authenticated %}
+      {% if g.status == 'pending' %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login', next=request.path) }}">Log in to reserve or contribute</a>
+      {% endif %}
+    {% elif g.status == 'pending' %}
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        {% if not g.contributions %}
+        <form method="post" action="{{ url_for('gifts.reserve', gift_id=g.id) }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-rose btn-sm">Reserve</button>
+        </form>
+        {% endif %}
+        <button type="button" class="btn btn-ghost btn-sm" data-toggle-contrib>Contribute</button>
+      </div>
+      <form method="post" action="{{ url_for('gifts.contribute', gift_id=g.id) }}" class="contrib-form" hidden>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="d-flex gap-2 mt-2">
+          <input class="nest-input" type="number" name="amount" min="1" max="{{ g.remaining|round|int }}" step="1" placeholder="₹ amount" required>
+          <button class="btn btn-rose btn-sm">Add</button>
+        </div>
+        <div class="quick-amounts mt-2" data-remaining="{{ g.remaining|round|int }}"></div>
+      </form>
+    {% elif g.status == 'reserved' and g.reserved_by == current_user.id %}
+      <form method="post" action="{{ url_for('gifts.unreserve', gift_id=g.id) }}" data-confirm="Release your reservation?" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-ghost btn-sm">Release reservation</button>
+      </form>
+    {% endif %}
+  {% endif %}
+
+  {# ---- organiser tools ---- #}
+  {% if is_owner %}
+    <div class="owner-tools">
+      <form method="post" action="{{ url_for('gifts.set_priority', gift_id=g.id) }}" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select class="nest-input tiny" name="priority" data-autosubmit aria-label="Priority">
+          {% for p in PRIORITIES %}<option value="{{ p }}" {{ 'selected' if p == g.priority }}>{{ p }}</option>{% endfor %}
+        </select>
+      </form>
+      {% if g.status == 'pending' and not g.contributions %}
+      <form method="post" action="{{ url_for('gifts.mark_reserved', gift_id=g.id) }}" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link-btn">Mark reserved</button>
+      </form>
+      {% elif g.status == 'reserved' %}
+      <form method="post" action="{{ url_for('gifts.unreserve', gift_id=g.id) }}" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link-btn">Release</button>
+      </form>
+      {% endif %}
+      <a class="link-btn" href="{{ url_for('gifts.edit', gift_id=g.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('gifts.delete', gift_id=g.id) }}" data-confirm="Remove this gift{% if g.contributions %} and its contributions{% endif %}?" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link-btn danger">Delete</button>
+      </form>
+    </div>
+  {% endif %}
+</article>

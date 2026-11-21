@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Gifts people actually need{% endblock %}
+
+{% block content %}
+
+<section class="hero reveal">
+
+  <div class="row align-items-center">
+
+    <!-- LEFT SIDE CONTENT -->
+    <div class="col-lg-6">
+
+      <p class="eyebrow">
+        Weddings · Housewarmings · Baby showers · Birthdays
+      </p>
+
+      <h1 class="display-title">
+        Gifts that are<br>
+        <em>actually needed.</em>
+      </h1>
+
+      <p class="lead-soft">
+        List what you need for your event. Your guests reserve an item or chip in
+        for the big ones, so nobody ends up with five identical mixers.
+      </p>
+
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-rose btn-lg"
+           href="{{ url_for('auth.register') }}">
+          Start your wishlist
+        </a>
+
+        <a class="btn btn-ghost btn-lg"
+           href="{{ url_for('events.explore') }}">
+          Browse events
+        </a>
+      </div>
+
+    </div>
+
+    <!-- RIGHT SIDE LOGO -->
+    <div class="col-lg-6 text-center">
+
+      <img src="{{ url_for('static', filename='images/logo.png') }}"
+           alt="EventNest Logo"
+           style="
+              width: 100%;
+              max-width: 550px;
+              height: auto;
+           ">
+
+    </div>
+
+  </div>
+
+</section>
+
+<section class="masonry steps">
+
+  <article class="nest-card step reveal">
+    <span class="step-no">01</span>
+    <h3>Create the event</h3>
+    <p>Add the date, place and a few lines about the occasion.</p>
+  </article>
+
+  <article class="nest-card step tall reveal">
+    <span class="step-no">02</span>
+    <h3>List what you need</h3>
+    <p>
+      A pressure cooker, a study table, a stroller.
+      Set a rough price and mark what matters most.
+    </p>
+
+    <p class="muted small">
+      High, medium or low priority keeps the important items on top.
+    </p>
+  </article>
+
+  <article class="nest-card step reveal">
+    <span class="step-no">03</span>
+    <h3>Guests reserve</h3>
+    <p>
+      Once someone reserves an item it disappears from everyone else's list.
+    </p>
+  </article>
+
+  <article class="nest-card step reveal">
+    <span class="step-no">04</span>
+    <h3>Pool money for big items</h3>
+    <p>
+      Fridge too expensive for one person?
+      A few guests can contribute and the progress bar fills up.
+    </p>
+  </article>
+
+</section>
+
+{% endblock %}

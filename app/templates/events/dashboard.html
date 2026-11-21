@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My nest{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div>
+    <p class="eyebrow">Your nest</p>
+    <h1 class="display-sm">Hello, {{ current_user.first_name }}</h1>
+  </div>
+  <a class="btn btn-rose" href="{{ url_for('events.create') }}">+ New event</a>
+</div>
+
+<section class="stat-strip reveal">
+  <div><strong>{{ totals.events }}</strong><span>Events</span></div>
+  <div><strong>{{ totals.gifts }}</strong><span>Total gifts</span></div>
+  <div><strong>{{ totals.reserved }}</strong><span>Reserved</span></div>
+  <div><strong>{{ totals.pending }}</strong><span>Pending</span></div>
+  <div><strong>{{ totals.raised|rupees }}</strong><span>Contributed</span></div>
+</section>
+
+<h2 class="section-title">Events you're organising</h2>
+{% if events %}
+  <div class="masonry">
+    {% for ev in events %}{% set idx = loop.index0 %}{% include "partials/_event_card.html" %}{% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p>You haven't created an event yet.</p>
+    <a class="btn btn-rose" href="{{ url_for('events.create') }}">Create your first one</a>
+  </div>
+{% endif %}
+
+{% if reserved_by_me or my_contributions %}
+<h2 class="section-title">Gifts you're part of</h2>
+<div class="masonry compact">
+  {% for g in reserved_by_me %}
+    <a class="nest-card mini reveal" href="{{ url_for('events.detail', event_id=g.event_id) }}">
+      <span class="chip">Reserved</span>
+      <h4>{{ g.gift_name }}</h4>
+      <p class="small muted mb-0">for {{ g.event.title }}</p>
+    </a>
+  {% endfor %}
+  {% for c in my_contributions %}
+    <a class="nest-card mini reveal" href="{{ url_for('events.detail', event_id=c.gift.event_id) }}">
+      <span class="chip chip-rose">{{ c.amount|rupees }}</span>
+      <h4>{{ c.gift.gift_name }}</h4>
+      <p class="small muted mb-0">for {{ c.gift.event.title }}</p>
+    </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

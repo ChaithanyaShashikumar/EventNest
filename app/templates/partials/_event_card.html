@@ -1,0 +1,18 @@
+{# expects: ev, idx #}
+{% set s = ev.stats %}
+<a class="nest-card event-card cover-{{ ev.event_type|slug }} reveal" href="{{ url_for('events.detail', event_id=ev.id) }}" style="--i: {{ idx }}">
+  <div class="cover cover-h{{ idx % 3 }}">
+    <span class="chip chip-light">{{ ev.event_type }}</span>
+    <span class="cover-initial">{{ ev.title[0] }}</span>
+  </div>
+  <div class="card-body-soft">
+    <h3 class="card-title-serif">{{ ev.title }}</h3>
+    <p class="muted small mb-2">{{ ev.date.strftime('%d %b %Y') }} · {{ ev.location }}</p>
+    {% if ev.description and idx % 2 == 0 %}
+      <p class="small clamp">{{ ev.description }}</p>
+    {% endif %}
+    <div class="progress-soft"><span style="width: {{ s.percent }}%"></span></div>
+    <p class="small muted mt-2 mb-0">{{ s.reserved }} of {{ s.total }} gifts taken
+      {% if ev.days_left >= 0 %} · {{ ev.days_left }} days to go{% endif %}</p>
+  </div>
+</a>

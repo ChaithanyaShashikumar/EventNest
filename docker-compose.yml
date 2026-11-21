@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    image: eventnest:latest
+    container_name: eventnest
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-this-before-deploying}
+    volumes:
+      - eventnest_data:/app/instance
+    restart: unless-stopped
+
+volumes:
+  eventnest_data:
