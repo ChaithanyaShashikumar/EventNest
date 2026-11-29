@@ -38,7 +38,7 @@ spec:
         fsGroup: 1000      # lets the non-root app user write to the volume
       containers:
         - name: eventnest
-          image: DOCKER_USER/eventnest:IMAGE_TAG   # Jenkins replaces this line
+          image: eventnest:1   # Jenkins replaces this line
           ports:
             - containerPort: 5000
           envFrom:
